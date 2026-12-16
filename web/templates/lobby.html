@@ -1,0 +1,109 @@
+{{define "title"}}Race Lobby{{end}}
+
+{{define "main-class"}}max-w-6xl{{end}}
+
+{{define "scripts"}}<script type="module" src="/static/js/pages/lobby.mjs"></script>{{end}}
+
+{{define "content"}}
+{{template "pp-unavailable"}}
+<div id="lobby" class="grid grid-cols-1 items-start gap-10 pb-6 lg:grid-cols-5 hidden">
+  <section class="pp-panel lg:col-span-2" aria-labelledby="pp-lobby-title">
+    <div class="pp-section">
+      <div class="pp-head">
+        <span class="pp-ico-box">{{template "pp-icon-flag"}}</span>
+        <div>
+          <p class="pp-kicker pp-arcade">Waiting for racers</p>
+          <h1 id="pp-lobby-title" class="pp-title pp-title-lg">Race lobby</h1>
+        </div>
+      </div>
+
+      <div class="pp-lcd p-4 text-center">
+        <div class="pp-lcd-label pp-arcade">Join code</div>
+        <span id="join-code" class="pp-lcd-value pp-join-code"></span>
+      </div>
+
+      <div class="space-y-2">
+        <span class="pp-label pp-arcade block">Invite others with this link or code</span>
+        <div class="flex gap-3">
+          <input id="join-url" class="pp-field pp-field-sm min-w-0 flex-1" value="" readonly aria-label="Join link" />
+          <button type="button" class="pp-btn pp-btn-dark pp-btn-sm" data-copy-target="#join-url">Copy</button>
+        </div>
+      </div>
+      <button type="button" class="pp-btn pp-btn-cyan w-full" data-dialog-open="#invite-dialog">Invite friends</button>
+
+      <form id="preset-form" class="space-y-2 hidden">
+        <label class="block space-y-2" for="preset-select">
+          <span class="pp-label pp-arcade">Piece</span>
+          <select id="preset-select" name="race_type_id" class="pp-field"></select>
+        </label>
+        <p class="pp-hint">Changing the race asks everyone to ready up again.</p>
+        <p id="preset-error" class="text-error text-sm" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <div id="lobby-panel" class="pp-panel lg:col-span-3">
+    <div class="pp-section">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="pp-kicker pp-arcade">Starting grid</p>
+          <h2 class="pp-title">Racers</h2>
+        </div>
+        <span id="lobby-race-label" class="pp-tag pp-arcade"></span>
+      </div>
+      <ul id="lobby-roster" class="pp-roster"></ul>
+      <p id="lobby-error" class="text-error text-sm" role="alert"></p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="lobby-leave" type="button" class="pp-btn pp-btn-dark">Leave</button>
+        <button id="lobby-start" type="button" class="pp-btn pp-btn-lg hidden" disabled><span aria-hidden="true">&#9654;</span> Start race</button>
+        <button id="lobby-unready" type="button" class="pp-btn pp-btn-dark hidden">Not ready</button>
+        <button id="lobby-ready" type="button" class="pp-btn pp-btn-green pp-btn-lg hidden">I'm ready</button>
+      </div>
+      <p id="lobby-hint" class="pp-hint hidden"></p>
+    </div>
+  </div>
+
+  <dialog id="invite-dialog" class="modal">
+    <div class="pp-panel pp-modal space-y-5">
+      <div class="pp-head">
+        <span class="pp-ico-box">{{template "pp-icon-mail"}}</span>
+        <div>
+          <p class="pp-kicker pp-arcade">Send a challenge</p>
+          <h2 class="pp-title">Invite friends</h2>
+        </div>
+      </div>
+      <ul id="invite-friends" class="space-y-3"></ul>
+      <p id="invite-error" class="text-error text-sm" role="alert"></p>
+      <p id="invite-no-friends" class="pp-muted hidden">You haven't added any friends yet. Share the link instead.</p>
+      <div class="flex justify-end">
+        <form method="dialog"><button class="pp-btn pp-btn-dark">Close</button></form>
+      </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+  </dialog>
+</div>
+
+<template id="tpl-roster-lane">
+  <li class="pp-roster-lane">
+    {{template "pp-lane-boat"}}
+    <span class="pp-roster-name" data-lane-name></span>
+    <span class="pp-status pp-arcade" data-lane-status></span>
+  </li>
+</template>
+
+<template id="tpl-roster-open">
+  <li class="pp-roster-lane pp-roster-open" aria-hidden="true">
+    {{template "pp-lane-boat"}}
+    <span class="pp-roster-name pp-arcade pp-blink text-xs">Open lane</span>
+  </li>
+</template>
+
+<template id="tpl-invite-friend">
+  <li class="pp-row">
+    <span class="min-w-0 font-bold break-words" data-friend-name></span>
+    <span class="pp-status pp-arcade hidden" data-friend-joined>In lobby</span>
+    <span class="pp-status pp-status-ready pp-arcade hidden" data-friend-invited>Invited</span>
+    <button type="button" class="pp-btn pp-btn-sm hidden" data-friend-invite>Invite</button>
+  </li>
+</template>
+{{end}}

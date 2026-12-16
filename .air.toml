@@ -1,0 +1,26 @@
+# Air live-reload configuration (Dockerfile.dev runs it).
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  # Templates and static files are embedded in the binary, so the CSS is
+  # rebuilt first and every change to Go, templates, CSS or JS needs a fresh
+  # build to show up. Reload the browser to see it.
+  cmd = "tailwindcss -i ./web/static/css/app.css -o ./web/static/css/dist/app.css --minify && go build -o ./tmp/web ./cmd/web"
+  entrypoint = ["./tmp/web"]
+  include_ext = ["go", "html", "css", "js", "mjs"]
+  exclude_dir = ["tmp", "bin", "web/static/css/dist", ".git", ".local", "web/static/js/vendor"]
+  exclude_regex = ["_test\\.go$", "\\.test\\.mjs$"]
+  delay = 300
+
+[log]
+  time = true
+
+[color]
+  main = "magenta"
+  watcher = "cyan"
+  build = "yellow"
+  runner = "green"
+
+[misc]
+  clean_on_exit = true

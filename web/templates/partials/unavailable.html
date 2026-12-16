@@ -1,0 +1,14 @@
+{{/* The "race unavailable" panel the lobby, race and join pages show in place
+     of their content when the room cannot be shown. Hidden until a page
+     script fills in its title and message and reveals it. */}}
+{{define "pp-unavailable"}}
+<section id="pp-unavailable" class="pp-panel hidden" aria-labelledby="pp-unavailable-title">
+  <div class="pp-section items-center py-10 text-center">
+    <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-warn"}}</div>
+    <p class="pp-kicker pp-arcade">Game over</p>
+    <h1 id="pp-unavailable-title" class="pp-title pp-title-lg">Race unavailable</h1>
+    <p id="pp-unavailable-message" class="pp-muted"></p>
+    <a href="/dashboard" class="pp-btn mt-2"><span aria-hidden="true">&#9664;</span> Back to dashboard</a>
+  </div>
+</section>
+{{end}}

@@ -1,0 +1,143 @@
+{{define "title"}}Race{{end}}
+
+{{define "scripts"}}
+<script src="/static/js/vendor/pixi/pixi.min.js" defer></script>
+<script src="/static/js/vendor/pixi/unsafe-eval.min.js" defer></script>
+<script type="module" src="/static/js/pages/race-page.mjs"></script>
+{{end}}
+
+{{define "main-class"}}max-w-6xl{{end}}
+
+{{define "content"}}
+{{template "pp-unavailable"}}
+<div id="race-page" class="grid grid-cols-1 items-start gap-10 pb-6 lg:grid-cols-3">
+  <section class="pp-panel lg:col-span-2" aria-labelledby="pp-race-title">
+    <div class="pp-section">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="pp-kicker pp-arcade" data-race-kicker>Now racing</p>
+          <h1 id="pp-race-title" class="card-title pp-arcade" data-race-title>Race</h1>
+        </div>
+        <span id="race-lane-count" class="pp-tag pp-arcade hidden"></span>
+      </div>
+      <p id="race-status" class="pp-status-line text-sm" role="status" aria-live="polite">Getting the start line ready…</p>
+      <p id="race-pacer-note" class="pp-status-line text-sm hidden">No personal best yet: set your first time.</p>
+      {{/* race-page.mjs keeps one of #race-warmup and #race-track and
+           removes the other. A warmup has no track: a clock counts down to
+           zero beside the rower's live numbers. */}}
+      <div id="race-warmup" class="space-y-4 hidden" data-activity-type="warmup">
+        <p id="warmup-clock" class="pp-arcade text-6xl" role="timer" aria-label="Time left in the warmup">--:--</p>
+        <div class="grid grid-cols-3 gap-3" aria-live="off">
+          <div class="stat">
+            <div class="stat-title">Distance</div>
+            <div id="warmup-distance" class="stat-value text-xl">0 m</div>
+          </div>
+          <div class="stat">
+            <div class="stat-title">Pace / 500m</div>
+            <div id="warmup-pace" class="stat-value text-xl">&mdash;</div>
+          </div>
+          <div class="stat">
+            <div class="stat-title">Stroke rate</div>
+            <div id="warmup-stroke-rate" class="stat-value text-xl">0 spm</div>
+          </div>
+        </div>
+      </div>
+      <div id="race-track"
+           class="pp-track h-[70vh] min-h-96 w-full overflow-hidden"
+           role="img"
+           aria-label="Race track: start line at the bottom, finish line at the top"></div>
+      <ol id="race-lanes" class="sr-only" aria-label="Racers, by lane from left to right"></ol>
+    </div>
+  </section>
+
+  <dialog id="race-finish-modal" class="modal">
+    <div class="pp-panel pp-modal space-y-5">
+      <div class="pp-head">
+        <span class="pp-ico-box">{{template "pp-icon-trophy"}}</span>
+        <div>
+          <p class="pp-kicker pp-arcade">Race over</p>
+          <h2 class="pp-arcade pp-finish-title">FINISH!</h2>
+        </div>
+      </div>
+      <p class="text-error hidden" role="alert"></p>
+      <div class="overflow-x-auto">
+        <table class="pp-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Racer</th>
+              <th>Time</th>
+              <th>Distance</th>
+              <th>Pace / 500m</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" class="pp-btn" data-finish-done>Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <section id="rowing-machine-card" class="pp-panel" data-dev-mode="{{if .DevMode}}true{{else}}false{{end}}">
+    <div class="pp-section">
+      <p class="pp-kicker pp-arcade">Player 1 controller</p>
+      <h2 class="card-title">Rowing Machine</h2>
+      <p class="pp-muted text-sm">The countdown starts once every racer's rowing machine is connected. Racers who aren't connected within a minute are left out.</p>
+      <button id="bt-connect-btn" type="button" class="pp-btn pp-btn-cyan w-full">Connect Rowing Machine</button>
+      <div id="bt-connection-info" class="pp-notice text-sm hidden" role="status" aria-live="polite"></div>
+      {{if .DevMode}}
+      <div id="sim-panel" class="pp-sim space-y-3" data-sim-control="panel" aria-label="Rowing machine simulator">
+        <p class="pp-arcade text-xs text-[#ffb86c]">Simulator (development only)</p>
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="block w-28 space-y-1">
+            <span class="pp-label pp-arcade">Stroke rate (spm)</span>
+            <input id="sim-spm" type="number" min="0" max="60" step="1" value="26" class="pp-field pp-field-sm" data-sim-control="spm" />
+          </label>
+          <label class="block w-28 space-y-1">
+            <span class="pp-label pp-arcade">Pace / 500m</span>
+            <input id="sim-pace" type="text" value="2:12" pattern="[0-9]+:[0-5][0-9]" inputmode="numeric" class="pp-field pp-field-sm" data-sim-control="pace" />
+          </label>
+          <button id="sim-start" type="button" class="pp-btn pp-btn-dark pp-btn-sm" data-sim-control="start">Stop rowing</button>
+        </div>
+      </div>
+      {{end}}
+      <div id="bt-metrics" class="hidden grid grid-cols-2 gap-3" aria-live="polite">
+        <div class="stat">
+          <div class="stat-title">Elapsed time</div>
+          <div id="bt-metric-elapsed-time" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="elapsedTime">0:00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Distance</div>
+          <div id="bt-metric-distance" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="distance">0 m</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Pace / 500m</div>
+          <div id="bt-metric-pace" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="pace">0:00.0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Stroke rate</div>
+          <div id="bt-metric-stroke-rate" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="strokeRate">0 spm</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Power</div>
+          <div id="bt-metric-power" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="power">0 W</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Calories</div>
+          <div id="bt-metric-calories" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="calories">0 kcal</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Stroke count</div>
+          <div id="bt-metric-stroke-count" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="strokeCount">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Heart rate</div>
+          <div id="bt-metric-heart-rate" class="stat-value text-xl whitespace-normal break-words min-w-0" data-metric="heartRate">0 bpm</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{{end}}

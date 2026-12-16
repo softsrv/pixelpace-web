@@ -1,0 +1,77 @@
+{{define "title"}}Leaderboards{{end}}
+
+{{define "main-class"}}max-w-6xl{{end}}
+
+{{define "scripts"}}<script type="module" src="/static/js/pages/leaderboards.mjs"></script>{{end}}
+
+{{define "content"}}
+<div class="space-y-10 pb-6">
+  <section class="pp-panel pp-hero-card overflow-hidden" aria-labelledby="pp-leaderboards-title">
+    {{template "pp-scene"}}
+    <div class="pp-hero-body">
+      <div class="space-y-2">
+        <p class="pp-kicker pp-arcade">Hall of fame</p>
+        <h1 id="pp-leaderboards-title" class="pp-player-name">Leaderboards</h1>
+        <p class="pp-muted text-sm">Every rower's personal best. Races and solo time trials are ranked separately.</p>
+      </div>
+      <a href="/dashboard" class="pp-btn pp-btn-sm self-start lg:self-end">Row now</a>
+    </div>
+  </section>
+
+  <section id="leaderboard-board" class="pp-panel" aria-labelledby="pp-board-title">
+    <div class="pp-section gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="pp-head">
+          <span class="pp-ico-box"><span data-board-icon="race">{{template "pp-icon-trophy"}}</span><span data-board-icon="time-trial" class="hidden">{{template "pp-icon-clock"}}</span></span>
+          <div>
+            <p class="pp-kicker pp-arcade" data-board-kicker>Race leaderboard</p>
+            <h2 id="pp-board-title" class="pp-title pp-title-lg" data-board-title>&nbsp;</h2>
+          </div>
+        </div>
+        {{template "leaderboard-tabs" "activity"}}
+      </div>
+
+      <div class="space-y-4">
+        {{template "leaderboard-tabs" "distance"}}
+        <div class="flex flex-wrap gap-x-8 gap-y-4">
+          {{template "leaderboard-tabs" "scope"}}
+          {{template "leaderboard-tabs" "window"}}
+        </div>
+      </div>
+
+      <div id="leaderboard-you" class="pp-row pp-you hidden" role="status">
+        <span class="pp-arcade text-xs">Your best</span>
+        <span class="pp-mono font-bold" data-you-summary></span>
+      </div>
+
+      <div id="leaderboard-table" class="overflow-x-auto hidden">
+        <table class="pp-table pp-leaderboard">
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Racer</th>
+              <th scope="col">Time</th>
+              <th scope="col">Pace / 500m</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="leaderboard-empty" class="pp-empty space-y-3 text-center hidden">
+        <p class="pp-arcade pp-blink text-sm text-[#f1fa8c]">No scores yet</p>
+        <p class="pp-muted text-sm" data-empty-message></p>
+        <a href="/dashboard" class="pp-btn pp-btn-cyan pp-btn-sm">Go to dashboard</a>
+      </div>
+    </div>
+  </section>
+</div>
+{{end}}
+
+{{/* A labelled row of filter tabs; leaderboards.mjs fills in the links. */}}
+{{define "leaderboard-tabs"}}
+<nav class="space-y-2" data-tabs="{{.}}">
+  <span class="pp-label pp-arcade block" data-tabs-label></span>
+  <ul class="pp-tabs{{if eq . "activity"}} pp-tabs-lg{{end}}"></ul>
+</nav>
+{{end}}

@@ -1,0 +1,72 @@
+{{define "title"}}Verify Email{{end}}
+
+{{define "scripts"}}<script type="module" src="/static/js/pages/verify-email.mjs"></script>{{end}}
+
+{{define "content"}}
+{{/* verify-email.mjs shows exactly one of these states. */}}
+<section class="pp-panel" aria-labelledby="pp-auth-title">
+  <div class="pp-section items-center py-10 text-center">
+
+    <div data-verify-state="verifying">
+      <div class="flex flex-col items-center gap-4">
+      <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-mail"}}</div>
+      <p class="pp-kicker pp-arcade">One moment</p>
+      <h1 class="pp-title pp-title-lg">Verifying your email&hellip;</h1>
+      </div>
+    </div>
+
+    <div data-verify-state="retry" class="hidden">
+      <div class="flex flex-col items-center gap-4">
+      <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-hourglass"}}</div>
+      <p class="pp-kicker pp-arcade">Please wait</p>
+      <h1 class="pp-title pp-title-lg">Too many requests</h1>
+      <p class="pp-muted">You can request a new link in <strong class="text-[#f1fa8c]" data-retry-after>a few minutes</strong>.</p>
+      </div>
+    </div>
+
+    <div data-verify-state="expired" class="hidden">
+      <div class="flex flex-col items-center gap-4">
+      <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-clock"}}</div>
+      <p class="pp-kicker pp-arcade">Time's up</p>
+      <h1 class="pp-title pp-title-lg">Link expired</h1>
+      <p class="pp-muted">Your verification link has expired. Log in to request a new one.</p>
+      <a href="/login" class="pp-btn mt-2">Log in</a>
+      </div>
+    </div>
+
+    <div data-verify-state="invalid" class="hidden">
+      <div class="flex flex-col items-center gap-4">
+      <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-warn"}}</div>
+      <p class="pp-kicker pp-arcade">Oops</p>
+      <h1 class="pp-title pp-title-lg">Link invalid or already used</h1>
+      <p class="pp-muted">This verification link is not valid. Log in to request a new one.</p>
+      <a href="/login" class="pp-btn mt-2">Log in</a>
+      </div>
+    </div>
+
+    <div data-verify-state="resent" class="hidden">
+      <div class="flex flex-col items-center gap-4">
+      <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-mail"}}</div>
+      <p class="pp-kicker pp-arcade">Message sent</p>
+      <h1 class="pp-title pp-title-lg">Check your inbox</h1>
+      <p class="pp-muted">A new verification link has been sent to your email address.</p>
+      </div>
+    </div>
+
+    <div data-verify-state="pending" class="hidden">
+      <div class="flex flex-col items-center gap-4">
+      <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-mail"}}</div>
+      <p class="pp-kicker pp-arcade">One more step</p>
+      <h1 id="pp-auth-title" class="pp-title pp-title-lg">Check your inbox</h1>
+      <p class="pp-muted">
+        We sent a verification link to your email address. Click the link to activate your account.
+        It expires in 24 hours.
+      </p>
+      <div id="resend-error" class="w-full"></div>
+      <button type="button" id="resend-btn" class="pp-btn pp-btn-dark pp-btn-sm mt-2">Resend link</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+{{end}}

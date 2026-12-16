@@ -1,0 +1,14 @@
+{{define "title"}}Join Race{{end}}
+
+{{define "scripts"}}<script type="module" src="/static/js/pages/join.mjs"></script>{{end}}
+
+{{define "content"}}
+<section id="join-pending" class="pp-panel" aria-labelledby="pp-join-title">
+  <div class="pp-section items-center py-10 text-center">
+    <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-flag"}}</div>
+    <p class="pp-kicker pp-arcade">Shared race</p>
+    <h1 id="pp-join-title" class="pp-title pp-title-lg">Joining the race&hellip;</h1>
+  </div>
+</section>
+{{template "pp-unavailable"}}
+{{end}}

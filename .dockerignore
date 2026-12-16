@@ -1,0 +1,10 @@
+.env
+.env.*
+.git/
+.github/
+*.md
+bin/
+tmp/
+node_modules/
+web/static/css/dist/*.css
+coverage.out

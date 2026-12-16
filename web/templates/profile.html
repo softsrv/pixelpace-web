@@ -1,0 +1,214 @@
+{{define "title"}}Profile{{end}}
+
+{{define "main-class"}}max-w-6xl{{end}}
+
+{{define "scripts"}}<script type="module" src="/static/js/pages/profile.mjs"></script>{{end}}
+
+{{define "content"}}
+<div class="space-y-10 pb-6">
+
+  <section class="pp-panel pp-hero-card overflow-hidden" aria-labelledby="pp-player-title">
+    {{template "pp-scene"}}
+    <div class="pp-hero-body">
+      <div class="space-y-2">
+        <p class="pp-kicker pp-arcade">Player profile</p>
+        <h1 id="pp-player-title" class="pp-player-name" data-me-name>Player 1</h1>
+        <p class="pp-mono pp-muted text-sm break-all" data-me-email></p>
+      </div>
+      <p class="pp-tag pp-arcade self-start lg:self-end hidden" data-me-since></p>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
+    <div class="space-y-10">
+      <section class="pp-panel" aria-labelledby="pp-name-title">
+        <div class="pp-section">
+          <div class="pp-head">
+            <span class="pp-ico-box">{{template "pp-icon-tag"}}</span>
+            <div>
+              <p class="pp-kicker pp-arcade">Name tag</p>
+              <h2 id="pp-name-title" class="pp-title">Display Name</h2>
+            </div>
+          </div>
+          <p class="pp-muted text-sm">Shown to other racers in lobbies and on the track.</p>
+
+          <div id="display-name-result"></div>
+
+          <form id="display-name-form" class="space-y-4">
+            <label class="block space-y-2" for="display_name">
+              <span class="pp-label pp-arcade">Display Name</span>
+              <input id="display_name" name="display_name" type="text"
+                     value=""
+                     class="pp-field"
+                     maxlength="20" />
+              <span class="pp-hint block">Up to 20 characters.</span>
+            </label>
+
+            <button type="submit" class="pp-btn w-full">Update Display Name</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="pp-panel" aria-labelledby="pp-password-title">
+        <div class="pp-section">
+          <div class="pp-head">
+            <span class="pp-ico-box">{{template "pp-icon-key"}}</span>
+            <div>
+              <p class="pp-kicker pp-arcade">Security</p>
+              <h2 id="pp-password-title" class="pp-title">Change Password</h2>
+            </div>
+          </div>
+
+          <div id="password-result"></div>
+
+          <form id="password-form" class="space-y-4">
+            <div class="space-y-2">
+              <label class="pp-label pp-arcade block" for="current_password">Current Password</label>
+              <div class="pp-field-wrap">
+                <input id="current_password" name="current_password" type="password" required
+                       class="pp-field"
+                       autocomplete="current-password" />
+                <button type="button" tabindex="-1"
+                        data-toggle-pwd="current_password"
+                        class="pp-reveal" aria-label="Show password">
+                  <span class="eye">{{template "pp-icon-eye"}}</span>
+                  <span class="eye-off hidden">{{template "pp-icon-eyeoff"}}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="pp-label pp-arcade block" for="new_password">New Password</label>
+              <div class="pp-field-wrap">
+                <input id="new_password" name="new_password" type="password" required
+                       class="pp-field"
+                       autocomplete="new-password" />
+                <button type="button" tabindex="-1"
+                        data-toggle-pwd="new_password"
+                        class="pp-reveal" aria-label="Show password">
+                  <span class="eye">{{template "pp-icon-eye"}}</span>
+                  <span class="eye-off hidden">{{template "pp-icon-eyeoff"}}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="pp-label pp-arcade block" for="confirm_password">Confirm New Password</label>
+              <div class="pp-field-wrap">
+                <input id="confirm_password" name="confirm_password" type="password" required
+                       class="pp-field"
+                       autocomplete="new-password" />
+                <button type="button" tabindex="-1"
+                        data-toggle-pwd="confirm_password"
+                        class="pp-reveal" aria-label="Show password">
+                  <span class="eye">{{template "pp-icon-eye"}}</span>
+                  <span class="eye-off hidden">{{template "pp-icon-eyeoff"}}</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="pp-btn pp-btn-cyan w-full">Change Password</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="space-y-10">
+      <section class="pp-panel" aria-labelledby="pp-sessions-title">
+        <div class="pp-section">
+          <div class="pp-head">
+            <span class="pp-ico-box">{{template "pp-icon-device"}}</span>
+            <div>
+              <p class="pp-kicker pp-arcade">Signed in on</p>
+              <h2 id="pp-sessions-title" class="pp-title">Active Sessions</h2>
+            </div>
+          </div>
+          <div id="session-list" class="space-y-3">
+            <span class="loading loading-dots loading-sm" aria-label="Loading"></span>
+          </div>
+          <div id="session-error"></div>
+        </div>
+      </section>
+
+      {{/* Shown by profile.mjs when the API has Concept2 configured. */}}
+      <section id="concept2-section" class="pp-panel hidden" aria-labelledby="pp-concept2-title">
+        <div class="pp-section">
+          <div class="pp-head">
+            <span class="pp-ico-box">{{template "pp-icon-trophy"}}</span>
+            <div>
+              <p class="pp-kicker pp-arcade">Logbook</p>
+              <h2 id="pp-concept2-title" class="pp-title">Concept2 Logbook</h2>
+            </div>
+          </div>
+          <div id="concept2-result"></div>
+          <div id="concept2-panel" class="space-y-4">
+            <span class="loading loading-dots loading-sm" aria-label="Loading"></span>
+            <div data-concept2-state="connected" class="space-y-4 hidden">
+              <div class="space-y-1">
+                <p class="pp-mono text-sm font-bold break-words" data-concept2-username></p>
+                <p class="pp-muted text-sm" data-concept2-since></p>
+              </div>
+              <div class="space-y-2 hidden" data-concept2-needs-reconnect>
+                <p class="pp-muted text-sm">Reconnect Concept2 to keep posting results</p>
+                <form method="get" data-concept2-connect>
+                  <input type="hidden" name="tz" value="">
+                  <button type="submit" class="pp-btn pp-btn-cyan">Reconnect</button>
+                </form>
+              </div>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="pp-label pp-arcade">Auto-post to Logbook</span>
+                  <span class="pp-muted text-xs" data-concept2-autopost-state></span>
+                </div>
+                <button type="button" class="pp-btn" data-concept2-autopost></button>
+              </div>
+              <button type="button" class="pp-btn pp-btn-red" data-concept2-disconnect>Disconnect</button>
+            </div>
+            <div data-concept2-state="disconnected" class="space-y-4 hidden">
+              <p class="pp-muted text-sm">Connect your Concept2 Logbook to post your finished races and time trials automatically.</p>
+              <form method="get" data-concept2-connect>
+                <input type="hidden" name="tz" value="">
+                <button type="submit" class="pp-btn pp-btn-cyan">Connect Concept2</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pp-panel pp-danger" aria-labelledby="pp-delete-title">
+        <div class="pp-section">
+          <div class="pp-head">
+            <span class="pp-ico-box">{{template "pp-icon-skull"}}</span>
+            <div>
+              <p class="pp-kicker pp-arcade">Danger zone</p>
+              <h2 id="pp-delete-title" class="pp-title">Delete Account</h2>
+            </div>
+          </div>
+          <p class="pp-muted text-sm">Permanently delete your account and all associated data. This cannot be undone.</p>
+
+          <div id="delete-result"></div>
+
+          <form id="delete-form">
+            <button type="submit" class="pp-btn pp-btn-red w-full">Delete Account</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+</div>
+
+<template id="tpl-session">
+  <div class="pp-row">
+    <div class="flex min-w-0 items-center gap-3">
+      {{template "pp-icon-device"}}
+      <div class="min-w-0 space-y-1">
+        <p class="pp-mono text-sm font-bold break-words" data-session-device></p>
+        <p class="pp-hint" data-session-used></p>
+        <p class="pp-hint" data-session-created></p>
+      </div>
+    </div>
+    <button type="button" class="pp-btn pp-btn-red pp-btn-sm" data-session-revoke>Revoke</button>
+  </div>
+</template>
+{{end}}

@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Build output
+bin/
+tmp/
+
+# Test output
+coverage.out
+*.test
+
+# OS metadata
+.DS_Store
+
+# Compiled CSS output
+web/static/css/dist/*.css
+
+# Tailwind standalone CLI, if downloaded into the repo
+tailwindcss

@@ -1,0 +1,15 @@
+{{define "title"}}Not Found{{end}}
+
+{{define "scripts"}}<script type="module" src="/static/js/session.mjs"></script>{{end}}
+
+{{define "content"}}
+<section class="pp-panel" aria-labelledby="pp-notfound-title">
+  <div class="pp-section items-center py-10 text-center">
+    <div class="pp-ico-box pp-ico-xl mb-2">{{template "pp-icon-warn"}}</div>
+    <p class="pp-kicker pp-arcade">Wrong turn</p>
+    <h1 id="pp-notfound-title" class="pp-title pp-title-lg">Page not found</h1>
+    <p class="pp-muted">There's nothing at this address.</p>
+    <a href="/" class="pp-btn mt-2"><span aria-hidden="true">&#9664;</span> Back to start</a>
+  </div>
+</section>
+{{end}}

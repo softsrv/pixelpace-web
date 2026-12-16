@@ -1,0 +1,170 @@
+{{define "title"}}Dashboard{{end}}
+
+{{define "main-class"}}max-w-6xl{{end}}
+
+{{define "scripts"}}<script type="module" src="/static/js/pages/dashboard.mjs"></script>{{end}}
+
+{{define "content"}}
+<div class="pp-dash space-y-10 pb-6">
+  <!-- Player card: a sunset scene with a sculler. On wide screens the scene
+       fills the card and the text sits over the sky; on phones it stacks. -->
+  <section class="pp-panel pp-hero-card overflow-hidden" aria-labelledby="pp-player-title">
+    {{template "pp-scene"}}
+    <div class="pp-hero-body">
+      <div class="space-y-2">
+        <p class="pp-kicker pp-arcade">Welcome back</p>
+        <h1 id="pp-player-title" class="pp-player-name" data-me-name>Player 1</h1>
+        <p class="pp-mono pp-muted text-sm break-all" data-me-email></p>
+      </div>
+      <div id="dashboard-notices" class="w-full space-y-4 lg:max-w-sm hidden">
+        <div id="notice-display-name" class="pp-notice hidden">
+          <p class="pp-notice-kicker pp-arcade">Name your rower</p>
+          <p class="mt-1 text-sm">
+            Set a display name so other racers can see who you are.
+            <a href="/profile">Set a display name</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-5">
+  <div id="race-card" class="pp-panel lg:col-span-2">
+    <div class="pp-section">
+      <h2 class="card-title">Ready to row?</h2>
+      <label class="block space-y-2">
+        <span class="pp-label pp-arcade">Type</span>
+        <select name="activity_type" form="create-room-form" class="pp-field">
+          <option value="race" selected>Race</option>
+          <option value="time_trial">Time trial</option>
+          <option value="warmup">Warmup</option>
+        </select>
+      </label>
+      <ul id="room-invites" class="space-y-4 hidden" aria-label="Race invites"></ul>
+      <form id="create-room-form" class="space-y-3">
+        <label id="preset-field" class="block space-y-2" data-activity-type-field="distance">
+          <span class="pp-label pp-arcade">Piece</span>
+          <select name="race_type_id" class="pp-field" required>
+            <option value="" disabled selected>Loading&hellip;</option>
+          </select>
+        </label>
+        <label id="warmup-minutes-field" class="block space-y-2 hidden" data-activity-type-field="warmup">
+          <span class="pp-label pp-arcade">Minutes</span>
+          <input type="number" name="minutes" class="pp-field" min="1" max="20" step="1" value="10" placeholder="10" disabled />
+        </label>
+        <button type="submit" class="pp-btn w-full"><span aria-hidden="true">&#9654;</span> Start!</button>
+        <p id="create-room-error" class="text-error text-sm" role="alert"></p>
+      </form>
+      <div class="pp-or pp-arcade" role="separator">or</div>
+      <form id="join-room-form" class="space-y-3">
+        <label class="block space-y-2">
+          <span class="pp-label pp-arcade">Join code</span>
+          <input name="join_code" class="pp-field pp-code uppercase" maxlength="6" autocomplete="off" placeholder="------" required />
+        </label>
+        <button type="submit" class="pp-btn pp-btn-dark w-full">Join race</button>
+        <p id="join-room-error" class="text-error text-sm" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="space-y-10 lg:col-span-3">
+  <div id="rowing-machine-card" class="pp-panel" data-dev-mode="{{if .DevMode}}true{{else}}false{{end}}">
+    <div class="pp-section">
+      <p class="pp-kicker pp-arcade">Player 1 controller</p>
+      <h2 class="card-title">Rowing Machine</h2>
+      <p class="pp-muted text-sm">Connect a Concept2 PM5 rowing machine with Web Bluetooth.</p>
+      <div class="pp-idle pp-monitor p-4" aria-hidden="true">
+        <div class="mb-3 flex items-center justify-between">
+          <span class="pp-arcade text-xs text-[#f8f8f2]/80">PM5</span>
+          <span class="pp-arcade pp-blink text-[0.65rem] text-[#ff5555]">No signal</span>
+        </div>
+        <div class="pp-lcd grid grid-cols-3 gap-4 p-4 text-center">
+          <div><div class="pp-lcd-label pp-arcade">Time</div><div class="pp-lcd-value text-2xl">--:--</div></div>
+          <div><div class="pp-lcd-label pp-arcade">/500m</div><div class="pp-lcd-value text-2xl">-:--.-</div></div>
+          <div><div class="pp-lcd-label pp-arcade">s/m</div><div class="pp-lcd-value text-2xl">--</div></div>
+        </div>
+        <p class="pp-arcade mt-3 text-center text-[0.65rem] text-[#f1fa8c]">Insert rower to continue</p>
+      </div>
+      <button id="bt-connect-btn" type="button" class="pp-btn pp-btn-cyan w-full">Connect Rowing Machine</button>
+      <div id="bt-connection-info" class="pp-notice text-sm hidden" role="status" aria-live="polite"></div>
+      <p id="race-roster" class="hidden pp-mono text-sm text-[#f1fa8c]" role="status" aria-live="polite"></p>
+      <canvas id="bt-rower-canvas" class="hidden pp-canvas mx-auto w-full max-w-sm" width="320" height="180" aria-label="Animated rower in a boat"></canvas>
+      <div id="bt-metrics" class="hidden grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite">
+        <div class="stat">
+          <div class="stat-title">Elapsed time</div>
+          <div id="bt-metric-elapsed-time" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="elapsedTime">0:00</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Distance</div>
+          <div id="bt-metric-distance" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="distance">0 m</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Pace / 500m</div>
+          <div id="bt-metric-pace" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="pace">0:00.0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Stroke rate</div>
+          <div id="bt-metric-stroke-rate" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="strokeRate">0 spm</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Power</div>
+          <div id="bt-metric-power" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="power">0 W</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Calories</div>
+          <div id="bt-metric-calories" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="calories">0 kcal</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Stroke count</div>
+          <div id="bt-metric-stroke-count" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="strokeCount">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Heart rate</div>
+          <div id="bt-metric-heart-rate" class="stat-value text-2xl whitespace-normal break-words min-w-0" data-metric="heartRate">0 bpm</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="pp-panel" aria-labelledby="pp-how-title">
+    <div class="pp-section">
+      <p class="pp-kicker pp-arcade">How to play</p>
+      <h2 id="pp-how-title" class="card-title">Race in three stages</h2>
+      <ol class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <li class="space-y-2">
+          <span class="pp-stage-num pp-arcade">1</span>
+          <h3 class="pp-arcade text-sm text-[#ff79c6]">Connect</h3>
+          <p class="pp-muted text-sm">Pair your PM5 over Bluetooth.</p>
+        </li>
+        <li class="space-y-2">
+          <span class="pp-stage-num pp-arcade">2</span>
+          <h3 class="pp-arcade text-sm text-[#8be9fd]">Line up</h3>
+          <p class="pp-muted text-sm">Create a race and share its join code, or join a friend's. Up to eight rowers.</p>
+        </li>
+        <li class="space-y-2">
+          <span class="pp-stage-num pp-arcade">3</span>
+          <h3 class="pp-arcade text-sm text-[#50fa7b]">Row!</h3>
+          <p class="pp-muted text-sm">Everyone ready? A 10-second countdown, then first to the line wins.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+  </div>
+  </div>
+</div>
+{{template "tpl-invite"}}
+{{end}}
+
+{{/* One pending invite in #room-invites; dashboard.mjs fills it in. */}}
+{{define "tpl-invite"}}
+<template id="tpl-invite">
+  <li class="pp-notice pp-notice-invite space-y-3">
+    <p class="pp-notice-kicker pp-arcade">Incoming challenge!</p>
+    <p class="text-sm"><strong data-invite-inviter></strong> invited you to a <span data-invite-race></span> race.</p>
+    <div class="flex gap-3">
+      <button type="button" class="pp-btn pp-btn-dark pp-btn-sm flex-1" data-invite-decline>Dismiss</button>
+      <button type="button" class="pp-btn pp-btn-sm flex-1" data-invite-accept>Join</button>
+    </div>
+  </li>
+</template>
+{{end}}
