@@ -110,6 +110,18 @@ func assertLandingCopy(t *testing.T, body string) {
 			t.Errorf("GET /: %s = %q, want %q", check.element, got, check.want)
 		}
 	}
+
+	normalizedBody := normalizeHTMLWhitespace(body)
+	for _, old := range []string{
+		"Real-time rowing races",
+		"PixelPace is real-time rowing races on a connected rowing machine.",
+		"Connect a Concept2 PM5 over Bluetooth and race rowers anywhere, stroke for stroke, from home.",
+		"Your erg is the joystick",
+	} {
+		if strings.Contains(normalizedBody, old) {
+			t.Errorf("GET /: response still contains former copy %q", old)
+		}
+	}
 }
 
 func TestHealthReportsAPIState(t *testing.T) {
