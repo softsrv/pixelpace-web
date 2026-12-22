@@ -2,10 +2,12 @@ package server
 
 import (
 	"errors"
+	"html"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -59,6 +61,53 @@ func TestPagesRenderWithAPIDown(t *testing.T) {
 		}
 		if strings.Contains(body, "hx-") {
 			t.Errorf("GET %s: page still has HTMX attributes", path)
+		}
+		if path == "/" {
+			assertLandingCopy(t, body)
+		}
+	}
+}
+
+func normalizeHTMLWhitespace(s string) string {
+	return strings.Join(strings.FieldsFunc(s, func(r rune) bool {
+		return strings.ContainsRune(" \t\n\r\f", r)
+	}), " ")
+}
+
+func assertLandingCopy(t *testing.T, body string) {
+	t.Helper()
+	// Isolate the title before matching its tagline and the paragraph directly after it.
+	markup := regexp.MustCompile(`(?s)<!--.*?-->`).ReplaceAllString(body, "")
+	var title, afterTitle string
+	if match := regexp.MustCompile(`(?s)<h1\s+id="pp-hero-title"[^>]*>(.*?)</h1>(.*)`).FindStringSubmatch(markup); match != nil {
+		title, afterTitle = match[1], match[2]
+	}
+	for _, check := range []struct {
+		element, scope, pattern, want string
+	}{
+		{
+			"hero tagline", title,
+			`</svg>\s*<span\s+[^>]*>([^<]*)</span>\s*$`,
+			"Race anyone, from your erg",
+		},
+		{
+			"hero paragraph", afterTitle,
+			`^\s*<p\s+[^>]*>([^<]*)</p>`,
+			"Live multiplayer rowing from home. Just pair your Concept2 PM5 over Bluetooth and start pulling.",
+		},
+		{
+			"erg heading", markup,
+			`<h2\s+id="pp-erg-title"[^>]*>([^<]*)</h2>`,
+			"Your erg is the controller",
+		},
+	} {
+		match := regexp.MustCompile(check.pattern).FindStringSubmatch(check.scope)
+		if match == nil {
+			t.Errorf("GET /: could not find %s text", check.element)
+			continue
+		}
+		if got := normalizeHTMLWhitespace(html.UnescapeString(match[1])); got != check.want {
+			t.Errorf("GET /: %s = %q, want %q", check.element, got, check.want)
 		}
 	}
 }
